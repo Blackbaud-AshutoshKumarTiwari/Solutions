@@ -1,33 +1,40 @@
-﻿using System.Collections.Generic;
-using System.Net.Sockets;
+﻿using TicketManagement.Business.Interfaces;
 using TicketManagement.Data;
+using TicketManagement.Data.Interfaces;
 
 namespace TicketManagement.Business;
 
-public class TicketService
+public class TicketService : ITicketService
 {
-    private readonly TicketRepository ticketRepository = new();
+    private readonly ITicketRepository ticketRepository;
 
-    public void CreateTicket(int id, string title, string description)
+    public TicketService(ITicketRepository ticketRepository)
     {
-        Ticket ticket = new()
-        {
-            Id = id,
-            Title = title,
-            Description = description,
-            Status = "Open"
-        };
-
-        ticketRepository.AddTicket(ticket);
+        this.ticketRepository = ticketRepository;
     }
 
-    public List<Ticket> GetAllTickets()
+    public async Task<Ticket> CreateTicketAsync(Ticket ticket)
     {
-        return ticketRepository.GetAllTickets();
+        return await ticketRepository.CreateTicketAsync(ticket);
     }
 
-    public Ticket? GetTicketById(int id)
+    public async Task<Ticket?> GetTicketByIdAsync(int id)
     {
-        return ticketRepository.GetTicketById(id);
+        return await ticketRepository.GetTicketByIdAsync(id);
+    }
+
+    public async Task<Ticket?> UpdateTicketAsync(int id, Ticket ticket)
+    {
+        return await ticketRepository.UpdateTicketAsync(id, ticket);
+    }
+
+    public async Task<Ticket?> AssignTicketAsync(int id, string assignedTo)
+    {
+        return await ticketRepository.AssignTicketAsync(id, assignedTo);
+    }
+
+    public async Task<Ticket?> CloseTicketAsync(int id)
+    {
+        return await ticketRepository.CloseTicketAsync(id);
     }
 }
