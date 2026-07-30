@@ -1,21 +1,85 @@
-﻿namespace TicketManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using TicketManagement.Data.Interfaces;
 
-public class TicketRepository
+namespace TicketManagement.Data;
+
+public class TicketRepository : ITicketRepository
 {
-    private readonly List<Ticket> tickets = new();
+    private readonly TicketDbContext ticketDbContext;
 
-    public void AddTicket(Ticket ticket)
+    public TicketRepository(
+        TicketDbContext ticketDbContext)
     {
-        tickets.Add(ticket);
+        this.ticketDbContext = ticketDbContext;
     }
 
-    public List<Ticket> GetAllTickets()
+    public async Task<Ticket> CreateTicketAsync(
+        Ticket ticket)
     {
-        return tickets;
+        ticketDbContext.Tickets.Add(ticket);
+
+        await ticketDbContext.SaveChangesAsync();
+
+        return ticket;
     }
 
-    public Ticket? GetTicketById(int id)
+    public async Task<Ticket?> GetTicketByIdAsync(int id)
     {
-        return tickets.FirstOrDefault(ticket => ticket.Id == id);
+        return await ticketDbContext.Tickets
+            .FirstOrDefaultAsync(ticket => ticket.Id == id);
+    }
+
+    public async Task<Ticket?> UpdateTicketAsync(
+        int id,
+        Ticket updatedTicket)
+    {
+        Ticket? existingTicket =
+            await GetTicketByIdAsync(id);
+
+        if (existingTicket == null)
+        {
+            return null;
+        }
+
+        existingTicket.Title = updatedTicket.Title;
+        existingTicket.Description = updatedTicket.Description;
+
+        await ticketDbContext.SaveChangesAsync();
+
+        return existingTicket;
+    }
+
+    public async Task<Ticket?> AssignTicketAsync(
+        int id,
+        string assignedTo)
+    {
+        Ticket? existingTicket =
+            await GetTicketByIdAsync(id);
+
+        if (existingTicket == null)
+        {
+            return null;
+        }
+
+        existingTicket.AssignedTo = assignedTo;
+
+        await ticketDbContext.SaveChangesAsync();
+
+        return existingTicket;
+    }
+
+    public async Task<Ticket?> CloseTicketAsync(int id)
+    {
+        Ticket? existingTicket =
+            await GetTicketByIdAsync(id);
+
+        if (existingTicket == null)
+        {
+            return null;
+        }
+
+        await ticketDbContext.SaveChangesAsync();
+
+        return existingTicket;
     }
 }
