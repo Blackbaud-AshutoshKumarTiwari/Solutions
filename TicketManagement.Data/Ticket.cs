@@ -15,10 +15,10 @@ public class Ticket
 
     [Required]
     [MaxLength(50)]
-    public string Status { get; set; } = "Open";
+    public string Status { get; set; } = string.Empty;
 
     [MaxLength(100)]
     public string? AssignedTo { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedDate { get; set; }
 }

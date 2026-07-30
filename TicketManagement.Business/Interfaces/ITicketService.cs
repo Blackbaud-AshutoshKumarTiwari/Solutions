@@ -2,6 +2,7 @@
 
 namespace TicketManagement.Business.Interfaces;
 
+
 public interface ITicketService
 {
     Task<Ticket> CreateTicketAsync(Ticket ticket);
