@@ -85,4 +85,17 @@ public class TicketService : ITicketService
         return await ticketRepository
             .CloseTicketAsync(id);
     }
+    public async Task<List<Ticket>> GetTicketsAsync(
+    string? status,
+    string? sortBy,
+    int pageNumber,
+    int pageSize)
+    {
+        return await ticketRepository
+            .GetTicketsAsync(
+                status,
+                sortBy,
+                pageNumber,
+                pageSize);
+    }
 }

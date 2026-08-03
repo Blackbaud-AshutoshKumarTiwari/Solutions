@@ -130,4 +130,27 @@ public class TicketsController : ControllerBase
             CreatedDate = ticket.CreatedDate
         };
     }
+
+    [HttpGet]
+    public async Task<ActionResult<List<TicketResponse>>>
+    GetTickets(
+    string? status,
+    string? sortBy,
+    int pageNumber = 1,
+    int pageSize = 10)
+    {
+        var tickets = await ticketService
+            .GetTicketsAsync(
+                status,
+                sortBy,
+                pageNumber,
+                pageSize);
+
+        List<TicketResponse> response =
+            tickets
+            .Select(MapToTicketResponse)
+            .ToList();
+
+        return Ok(response);
+    }
 }

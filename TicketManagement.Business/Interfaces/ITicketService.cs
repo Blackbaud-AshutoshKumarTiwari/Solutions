@@ -14,4 +14,9 @@ public interface ITicketService
     Task<Ticket?> AssignTicketAsync(int id, string assignedTo);
 
     Task<Ticket?> CloseTicketAsync(int id);
+    Task<List<Ticket>> GetTicketsAsync(
+    string? status,
+    string? sortBy,
+    int pageNumber,
+    int pageSize);
 }

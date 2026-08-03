@@ -82,4 +82,40 @@ public class TicketRepository : ITicketRepository
 
         return existingTicket;
     }
+    public async Task<List<Ticket>> GetTicketsAsync(
+    string? status,
+    string? sortBy,
+    int pageNumber,
+    int pageSize)
+    {
+        IQueryable<Ticket> query =
+            ticketDbContext.Tickets;
+
+        // Filtering
+        if (!string.IsNullOrEmpty(status))
+        {
+            query = query.Where(
+                ticket => ticket.Status == status);
+        }
+
+        // Sorting
+        query = sortBy switch
+        {
+            "Title" =>
+                query.OrderBy(ticket => ticket.Title),
+
+            "Status" =>
+                query.OrderBy(ticket => ticket.Status),
+
+            _ =>
+                query.OrderBy(ticket => ticket.CreatedDate)
+        };
+
+        // Pagination
+        query = query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize);
+
+        return await query.ToListAsync();
+    }
 }
