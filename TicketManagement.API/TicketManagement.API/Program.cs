@@ -9,6 +9,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+// Add CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 builder.Services.AddDbContext<TicketDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString(
@@ -31,6 +42,10 @@ var app = builder.Build();
 app.UseSwagger();
 
 app.UseSwaggerUI();
+
+// Use CORS
+app.UseCors("AllowAll");
+
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseMiddleware<RequestLoggingMiddleware>();

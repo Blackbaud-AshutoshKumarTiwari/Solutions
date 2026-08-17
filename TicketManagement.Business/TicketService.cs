@@ -98,4 +98,30 @@ public class TicketService : ITicketService
                 pageNumber,
                 pageSize);
     }
+
+    public async Task<List<Ticket>> SearchTicketsAsync(
+        string? status,
+        string? priority,
+        int? categoryId,
+        string? assignedTo)
+    {
+        return await ticketRepository
+            .SearchTicketsAsync(status, priority, categoryId, assignedTo);
+    }
+
+    public async Task<Ticket?> CreateTicketUsingSPAsync(Ticket ticket)
+    {
+        return await ticketRepository.CreateTicketUsingSPAsync(ticket);
+    }
+
+    public async Task<List<Ticket>> SearchTicketsUsingSPAsync(
+        string? status,
+        string? priority,
+        int? categoryId)
+    {
+        return await ticketRepository.SearchTicketsUsingSPAsync(
+            status,
+            priority,
+            categoryId);
+    }
 }

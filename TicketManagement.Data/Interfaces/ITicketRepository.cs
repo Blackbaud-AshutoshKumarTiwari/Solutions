@@ -17,4 +17,16 @@ public interface ITicketRepository
     int pageNumber,
     int pageSize);
 
+    Task<List<Ticket>> SearchTicketsAsync(
+        string? status,
+        string? priority,
+        int? categoryId,
+        string? assignedTo);
+
+    Task<List<Ticket>> SearchTicketsUsingSPAsync(
+        string? status,
+        string? priority,
+        int? categoryId);
+
+    Task<Ticket?> CreateTicketUsingSPAsync(Ticket ticket);
 }

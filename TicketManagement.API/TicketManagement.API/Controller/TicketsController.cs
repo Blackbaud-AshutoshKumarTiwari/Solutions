@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using TicketManagement.API.DTOs;
 using TicketManagement.Business.Interfaces;
 using TicketManagement.Data;
@@ -23,7 +23,10 @@ public class TicketsController : ControllerBase
         Ticket ticket = new()
         {
             Title = request.Title,
-            Description = request.Description
+            Description = request.Description,
+            Priority = request.Priority,
+            CategoryId = request.CategoryId,
+            CreatedBy = request.CreatedBy
         };
 
         Ticket createdTicket =
@@ -63,10 +66,12 @@ public class TicketsController : ControllerBase
         Ticket ticket = new()
         {
             Title = request.Title,
-            Description = request.Description
+            Description = request.Description,
+            Priority = request.Priority,
+            CategoryId = request.CategoryId
         };
 
-        Ticket? updatedTicket =
+        Ticket ? updatedTicket =
             await ticketService.UpdateTicketAsync(id, ticket);
 
         if (updatedTicket == null)
@@ -123,11 +128,29 @@ public class TicketsController : ControllerBase
         return new TicketResponse
         {
             Id = ticket.Id,
-            Title = ticket.Title,
-            Description = ticket.Description,
-            Status = ticket.Status,
-            AssignedTo = ticket.AssignedTo,
-            CreatedDate = ticket.CreatedDate
+            
+Title = ticket.Title,
+            
+Description = ticket.Description,
+            
+Status = ticket.Status,
+           
+AssignedTo = ticket.AssignedTo,
+            
+Priority = ticket.Priority,
+            
+CategoryId = ticket.CategoryId,
+CreatedBy = ticket.CreatedBy,
+
+CreatedDate = ticket.CreatedDate,
+            Comments = ticket.Comments
+                .Select(comment => new CommentResponse
+                {
+                    Id = comment.Id,
+                    CommentText = comment.CommentText,
+                    CreatedDate = comment.CreatedDate
+                })
+                .ToList()
         };
     }
 
@@ -150,6 +173,74 @@ public class TicketsController : ControllerBase
             tickets
             .Select(MapToTicketResponse)
             .ToList();
+
+        return Ok(response);
+    }
+
+    [HttpPost("search")]
+    public async Task<ActionResult<List<TicketResponse>>> SearchTickets(
+        [FromBody] SearchTicketsRequest request)
+    {
+        var tickets = await ticketService
+            .SearchTicketsAsync(
+                request.Status,
+                request.Priority,
+                request.CategoryId,
+                request.AssignedTo);
+
+        List<TicketResponse> response =
+            tickets
+            .Select(MapToTicketResponse)
+            .ToList();
+
+        return Ok(response);
+    }
+
+    [HttpPost("sp")]
+    public async Task<ActionResult<TicketResponse>> CreateTicketUsingSP(
+    CreateTicketRequest request)
+    {
+        Ticket ticket = new()
+        {
+            Title = request.Title,
+            Description = request.Description,
+            Priority = request.Priority,
+            CategoryId = request.CategoryId,
+            CreatedBy = request.CreatedBy
+        };
+
+        Ticket? createdTicket =
+            await ticketService.CreateTicketUsingSPAsync(ticket);
+
+        if (createdTicket == null)
+        {
+            return BadRequest("Ticket creation failed.");
+        }
+
+        TicketResponse response =
+            MapToTicketResponse(createdTicket);
+
+        return CreatedAtAction(
+            nameof(GetTicketDetails),
+            new { id = response.Id },
+            response);
+    }
+    [HttpGet("sp/search")]
+    public async Task<ActionResult<List<TicketResponse>>> SearchTicketsUsingSP(
+    string? status,
+    string? priority,
+    int? categoryId)
+    {
+        List<Ticket> tickets =
+            await ticketService.SearchTicketsUsingSPAsync(
+                status,
+                priority,
+                categoryId);
+
+        List<TicketResponse> response =
+            tickets
+                .Select(MapToTicketResponse)
+                .ToList();
 
         return Ok(response);
     }

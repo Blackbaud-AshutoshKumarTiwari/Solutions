@@ -15,10 +15,21 @@ public class Ticket
 
     [Required]
     [MaxLength(50)]
-    public string Status { get; set; } = string.Empty;
+    public string Status { get; set; } = "Open";
+
+    [MaxLength(50)]
+    public string? Priority { get; set; }
+
+    public int? CategoryId { get; set; }
 
     [MaxLength(100)]
     public string? AssignedTo { get; set; }
 
+    [MaxLength(100)]
+    public string? CreatedBy { get; set; }
+
     public DateTime CreatedDate { get; set; }
+
+    // Navigation property
+    public List<Comment> Comments { get; set; } = new();
 }
