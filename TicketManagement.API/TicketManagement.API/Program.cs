@@ -1,82 +1,55 @@
+using Microsoft.EntityFrameworkCore;
 using TicketManagement.Business;
+using TicketManagement.Business.Interfaces;
+using TicketManagement.Data;
+using TicketManagement.API.Middleware;
+using TicketManagement.Data.Interfaces;
 
-TicketService ticketService = new();
+var builder = WebApplication.CreateBuilder(args);
 
-bool running = true;
+builder.Services.AddControllers();
 
-while (running)
+// Add CORS
+builder.Services.AddCors(options =>
 {
-    Console.WriteLine();
-    Console.WriteLine("===== Ticket Management System =====");
-    Console.WriteLine("1. Create Ticket");
-    Console.WriteLine("2. View All Tickets");
-    Console.WriteLine("3. Search Ticket");
-    Console.WriteLine("4. Exit");
-    Console.Write("Select Option: ");
-
-    string? choice = Console.ReadLine();
-
-    switch (choice)
+    options.AddPolicy("AllowAll", policy =>
     {
-        case "1":
-            Console.Write("Ticket Id: ");
-            int id = Convert.ToInt32(Console.ReadLine());
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
-            Console.Write("Title: ");
-            string title = Console.ReadLine() ?? string.Empty;
+builder.Services.AddDbContext<TicketDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection")));
 
-            Console.Write("Description: ");
-            string description = Console.ReadLine() ?? string.Empty;
+builder.Services.AddScoped<
+    ITicketRepository,
+    TicketRepository>();
 
-            ticketService.CreateTicket(id, title, description);
+builder.Services.AddScoped<
+    ITicketService,
+    TicketService>();
 
-            Console.WriteLine("Ticket created successfully.");
-            break;
+builder.Services.AddEndpointsApiExplorer();
 
-        case "2":
-            var tickets = ticketService.GetAllTickets();
+builder.Services.AddSwaggerGen();
 
-            if (tickets.Count == 0)
-            {
-                Console.WriteLine("No tickets found.");
-            }
-            else
-            {
-                foreach (var ticket in tickets)
-                {
-                    Console.WriteLine(
-                        $"{ticket.Id} | {ticket.Title} | {ticket.Description} | {ticket.Status}");
-                }
-            }
+var app = builder.Build();
 
-            break;
+app.UseSwagger();
 
-        case "3":
-            Console.Write("Enter Ticket Id: ");
-            int searchId = Convert.ToInt32(Console.ReadLine());
+app.UseSwaggerUI();
 
-            var searchedTicket = ticketService.GetTicketById(searchId);
+// Use CORS
+app.UseCors("AllowAll");
 
-            if (searchedTicket == null)
-            {
-                Console.WriteLine("Ticket not found.");
-            }
-            else
-            {
-                Console.WriteLine($"Id: {searchedTicket.Id}");
-                Console.WriteLine($"Title: {searchedTicket.Title}");
-                Console.WriteLine($"Description: {searchedTicket.Description}");
-                Console.WriteLine($"Status: {searchedTicket.Status}");
-            }
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-            break;
+app.UseMiddleware<RequestLoggingMiddleware>();
 
-        case "4":
-            running = false;
-            break;
+app.MapControllers();
 
-        default:
-            Console.WriteLine("Invalid option.");
-            break;
-    }
-}
+app.Run();
