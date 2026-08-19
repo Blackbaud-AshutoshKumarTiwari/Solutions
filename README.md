@@ -182,7 +182,7 @@ This project demonstrates:
 - Working with SQL Server stored procedures
 - Implementing layered architecture
 - Applying clean code principles
-- Performance tuning using indexes and execution plans
+
 
 ---
 
