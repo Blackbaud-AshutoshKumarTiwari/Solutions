@@ -186,8 +186,4 @@ This project demonstrates:
 
 ---
 
-## Author
 
-**Ashutosh Kumar Tiwari**
-
-Software Engineer Associate | Blackbaud
